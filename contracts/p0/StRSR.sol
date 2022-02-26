@@ -20,7 +20,7 @@ import "contracts/libraries/Fixed.sol";
  * @notice The StRSR is where people can stake their RSR in order to provide insurance and
  * benefit from the supply expansion of an RToken.
  *
- * There's an important assymetry in the StRSR. When RSR is 3added, it must be split only
+ * There's an important assymetry in the StRSR. When RSR is added, it must be split only
  * across non-withdrawing balances, while when RSR is seized, it must be seized from both
  * balances that are in the process of being withdrawn and those that are not.
  */
@@ -153,13 +153,7 @@ contract StRSRP0 is IStRSR, Ownable, EIP712 {
         // Create the corresponding withdrawal ticket
         uint256 availableAt = block.timestamp + main.settings().stRSRWithdrawalDelay();
         withdrawals[account].push(Withdrawal(account, rsrAmount, availableAt));
-        emit UnstakingStarted(
-            withdrawals[account].length - 1,
-            account,
-            rsrAmount,
-            stakeAmount,
-            availableAt
-        );
+        emit UnstakingStarted(withdrawals[account].length - 1, account, rsrAmount, stakeAmount);
     }
 
     function processWithdrawals(address account) public {
@@ -353,7 +347,7 @@ contract StRSRP0 is IStRSR, Ownable, EIP712 {
         for (uint256 i = 0; i < withdrawalQ.length; i++) {
             if (block.timestamp >= withdrawalQ[i].availableAt && withdrawalQ[i].rsrAmount > 0) {
                 main.rsr().safeTransfer(withdrawalQ[i].account, withdrawalQ[i].rsrAmount);
-                emit UnstakingCompleted(i, withdrawalQ[i].account, withdrawalQ[i].rsrAmount);
+                emit UnstakingCompleted(i, i, withdrawalQ[i].account, withdrawalQ[i].rsrAmount);
                 withdrawalQ[i].rsrAmount = 0;
             }
         }
