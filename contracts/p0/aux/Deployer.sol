@@ -26,7 +26,7 @@ import "contracts/p0/Main.sol";
 
 /**
  * @title DeployerP0
- * @notice The deployer for the entire system.
+ * @notice The factory contract that deploys the entire P0 system.
  */
 contract DeployerP0 is IDeployer {
     IERC20Metadata public immutable rsr;
