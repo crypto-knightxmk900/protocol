@@ -1,33 +1,33 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`Revenues - P1 Gas Reporting Claim and Sweep Rewards 1`] = `236739`;
+exports[`Revenues - P1 Gas Reporting Claim and Sweep Rewards 1`] = `228303`;
 
-exports[`Revenues - P1 Gas Reporting Claim and Sweep Rewards 2`] = `239363`;
+exports[`Revenues - P1 Gas Reporting Claim and Sweep Rewards 2`] = `230927`;
 
-exports[`Revenues - P1 Gas Reporting Claim and Sweep Rewards 3`] = `239363`;
+exports[`Revenues - P1 Gas Reporting Claim and Sweep Rewards 3`] = `230927`;
 
-exports[`Revenues - P1 Gas Reporting Claim and Sweep Rewards 4`] = `239495`;
+exports[`Revenues - P1 Gas Reporting Claim and Sweep Rewards 4`] = `231053`;
 
-exports[`Revenues - P1 Gas Reporting Claim and Sweep Rewards 5`] = `318188`;
+exports[`Revenues - P1 Gas Reporting Claim and Sweep Rewards 5`] = `309752`;
 
-exports[`Revenues - P1 Gas Reporting Claim and Sweep Rewards 6`] = `271568`;
+exports[`Revenues - P1 Gas Reporting Claim and Sweep Rewards 6`] = `263310`;
 
-exports[`Revenues - P1 Gas Reporting Claim and Sweep Rewards 7`] = `271568`;
+exports[`Revenues - P1 Gas Reporting Claim and Sweep Rewards 7`] = `263310`;
 
-exports[`Revenues - P1 Gas Reporting Claim and Sweep Rewards 8`] = `271788`;
+exports[`Revenues - P1 Gas Reporting Claim and Sweep Rewards 8`] = `263524`;
 
-exports[`Revenues - P1 Gas Reporting Settle Trades / Manage Funds 1`] = `752486`;
+exports[`Revenues - P1 Gas Reporting Settle Trades / Manage Funds 1`] = `750939`;
 
-exports[`Revenues - P1 Gas Reporting Settle Trades / Manage Funds 2`] = `965209`;
+exports[`Revenues - P1 Gas Reporting Settle Trades / Manage Funds 2`] = `967938`;
 
-exports[`Revenues - P1 Gas Reporting Settle Trades / Manage Funds 3`] = `222171`;
+exports[`Revenues - P1 Gas Reporting Settle Trades / Manage Funds 3`] = `213594`;
 
-exports[`Revenues - P1 Gas Reporting Settle Trades / Manage Funds 4`] = `206422`;
+exports[`Revenues - P1 Gas Reporting Settle Trades / Manage Funds 4`] = `197845`;
 
-exports[`Revenues - P1 Gas Reporting Settle Trades / Manage Funds 5`] = `750469`;
+exports[`Revenues - P1 Gas Reporting Settle Trades / Manage Funds 5`] = `748922`;
 
-exports[`Revenues - P1 Gas Reporting Settle Trades / Manage Funds 6`] = `57905`;
+exports[`Revenues - P1 Gas Reporting Settle Trades / Manage Funds 6`] = `49328`;
 
-exports[`Revenues - P1 Gas Reporting Settle Trades / Manage Funds 7`] = `183171`;
+exports[`Revenues - P1 Gas Reporting Settle Trades / Manage Funds 7`] = `174594`;
 
-exports[`Revenues - P1 Gas Reporting Settle Trades / Manage Funds 8`] = `52326`;
+exports[`Revenues - P1 Gas Reporting Settle Trades / Manage Funds 8`] = `43746`;

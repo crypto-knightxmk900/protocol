@@ -70,7 +70,7 @@ contract RTokenP0 is ComponentP0, RewardableP0, ERC20Upgradeable, ERC20PermitUpg
         emit IssuanceRateSet(FIX_ZERO, issuanceRate);
     }
 
-    function setIssuanceRate(int192 val) external onlyOwner {
+    function setIssuanceRate(int192 val) external governance {
         emit IssuanceRateSet(issuanceRate, val);
         issuanceRate = val;
     }
@@ -81,7 +81,7 @@ contract RTokenP0 is ComponentP0, RewardableP0, ERC20Upgradeable, ERC20PermitUpg
     function issue(uint256 amount) external action {
         require(amount > 0, "Cannot issue zero");
         // Call collective state keepers.
-        main.poke_sub();
+        main.poke();
 
         IBasketHandler basketHandler = main.basketHandler();
         (uint256 basketNonce, ) = main.basketHandler().lastSet();
@@ -143,7 +143,7 @@ contract RTokenP0 is ComponentP0, RewardableP0, ERC20Upgradeable, ERC20PermitUpg
     /// @custom:action
     function cancel(uint256 endId, bool earliest) external action {
         // Call collective state keepers.
-        main.poke_sub();
+        main.poke();
 
         address account = _msgSender();
 
@@ -172,7 +172,7 @@ contract RTokenP0 is ComponentP0, RewardableP0, ERC20Upgradeable, ERC20PermitUpg
     /// @custom:action
     function vest(address account, uint256 endId) external action {
         // Call collective state keepers.
-        main.poke_sub();
+        main.poke();
 
         require(main.basketHandler().status() == CollateralStatus.SOUND, "collateral default");
 
@@ -197,7 +197,7 @@ contract RTokenP0 is ComponentP0, RewardableP0, ERC20Upgradeable, ERC20PermitUpg
         require(balanceOf(_msgSender()) >= amount, "not enough RToken");
 
         // Call collective state keepers.
-        main.poke_sub();
+        main.poke();
 
         IBasketHandler basketHandler = main.basketHandler();
         require(basketHandler.status() != CollateralStatus.DISABLED, "collateral default");
@@ -235,8 +235,8 @@ contract RTokenP0 is ComponentP0, RewardableP0, ERC20Upgradeable, ERC20PermitUpg
     /// Mint a quantity of RToken to the `recipient`, decreasing the basket rate
     /// @param recipient The recipient of the newly minted RToken
     /// @param amount {qRTok} The amount to be minted
-    /// @custom:subroutine
-    function mint(address recipient, uint256 amount) external subroutine {
+    /// @custom:protected
+    function mint(address recipient, uint256 amount) external notPaused {
         require(_msgSender() == address(main.backingManager()), "not backing manager");
         _mint(recipient, amount);
     }
@@ -249,8 +249,8 @@ contract RTokenP0 is ComponentP0, RewardableP0, ERC20Upgradeable, ERC20PermitUpg
     }
 
     /// An affordance of last resort for Main in order to ensure re-capitalization
-    /// @custom:subroutine
-    function setBasketsNeeded(int192 basketsNeeded_) external subroutine {
+    /// @custom:protected
+    function setBasketsNeeded(int192 basketsNeeded_) external notPaused {
         require(_msgSender() == address(main.backingManager()), "not backing manager");
         emit BasketsNeededChanged(basketsNeeded, basketsNeeded_);
         basketsNeeded = basketsNeeded_;
