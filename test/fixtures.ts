@@ -2,6 +2,7 @@ import { Fixture } from 'ethereum-waffle'
 import { BigNumber, ContractFactory } from 'ethers'
 import { ethers } from 'hardhat'
 import { expectInReceipt } from '../common/events'
+import { EASY_AUCTION_ADDRESS } from './integration/mainnet'
 import { bn, fp } from '../common/numbers'
 import {
   AaveLendingAddrProviderMock,
@@ -24,6 +25,7 @@ import {
   Facade,
   DistributorP1,
   FurnaceP1,
+  EasyAuction,
   GnosisMock,
   GnosisTrade,
   IBasketHandler,
@@ -176,14 +178,17 @@ async function compAaveFixture(): Promise<COMPAAVEFixture> {
   }
 }
 
-interface ModuleFixture {
+interface GnosisFixture {
   gnosis: GnosisMock
+  easyAuction: EasyAuction
 }
 
-async function gnosisFixture(): Promise<ModuleFixture> {
-  const GnosisMockFactory: ContractFactory = await ethers.getContractFactory('GnosisMock')
-  const gnosisMock: GnosisMock = <GnosisMock>await GnosisMockFactory.deploy()
-  return { gnosis: gnosisMock }
+async function gnosisFixture(): Promise<GnosisFixture> {
+  const GnosisFactory: ContractFactory = await ethers.getContractFactory('GnosisMock')
+  return {
+    gnosis: <GnosisMock>await GnosisFactory.deploy(),
+    easyAuction: <EasyAuction>await ethers.getContractAt('EasyAuction', EASY_AUCTION_ADDRESS),
+  }
 }
 
 interface CollateralFixture {
@@ -351,7 +356,7 @@ async function collateralFixture(
 type RSRAndCompAaveAndCollateralAndModuleFixture = RSRFixture &
   COMPAAVEFixture &
   CollateralFixture &
-  ModuleFixture
+  GnosisFixture
 
 interface DefaultFixture extends RSRAndCompAaveAndCollateralAndModuleFixture {
   config: IConfig
@@ -389,7 +394,8 @@ export const defaultFixture: Fixture<DefaultFixture> = async function ([
     aaveOracleInternal,
     aaveMock,
   } = await compAaveFixture()
-  const { gnosis } = await gnosisFixture()
+  const { gnosis, easyAuction } = await gnosisFixture()
+  const gnosisAddr = process.env.FORK ? easyAuction.address : gnosis.address
   const dist: IRevenueShare = {
     rTokenDist: bn(40), // 2/5 RToken
     rsrDist: bn(60), // 3/5 RSR
@@ -429,7 +435,7 @@ export const defaultFixture: Fixture<DefaultFixture> = async function ([
       rsr.address,
       compToken.address,
       aaveToken.address,
-      gnosis.address,
+      gnosisAddr,
       compoundMock.address,
       aaveMock.address,
       facade.address
@@ -517,7 +523,7 @@ export const defaultFixture: Fixture<DefaultFixture> = async function ([
         rsr.address,
         compToken.address,
         aaveToken.address,
-        gnosis.address,
+        gnosisAddr,
         compoundMock.address,
         aaveMock.address,
         facade.address,
@@ -667,6 +673,7 @@ export const defaultFixture: Fixture<DefaultFixture> = async function ([
     stRSR,
     broker,
     gnosis,
+    easyAuction,
     facade,
     rsrTrader,
     rTokenTrader,
