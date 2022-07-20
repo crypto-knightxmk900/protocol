@@ -8,16 +8,14 @@ import "contracts/plugins/assets/AbstractCollateral.sol";
 
 /**
  * @title NonFiatCollateral
- * @notice Collateral plugin for a nonfiat collateral that requires default checks, such as WBTC
+ * @notice Collateral plugin for a nonfiat collateral that requires default checks, such as WBTC.
  */
 contract NonFiatCollateral is Collateral {
     using FixLib for uint192;
     using OracleLib for AggregatorV3Interface;
 
-    /// Should not use Collateral.chainlinkFeed, since naming is ambiguous
-
-    AggregatorV3Interface public immutable targetUnitUSDChainlinkFeed;
-    AggregatorV3Interface public immutable refUnitChainlinkFeed;
+    AggregatorV3Interface public immutable uoaPerTargetFeed; // {UoA/target}
+    AggregatorV3Interface public immutable targetPerRefFeed; // {target/ref}
 
     // Default Status:
     // whenDefault == NEVER: no risk of default (initial value)
@@ -31,15 +29,15 @@ contract NonFiatCollateral is Collateral {
 
     uint256 public immutable delayUntilDefault; // {s} e.g 86400
 
-    /// @param refUnitChainlinkFeed_ Feed units: {target/ref}
-    /// @param targetUnitUSDChainlinkFeed_ Feed units: {UoA/target}
+    /// @param targetPerRefFeed_ {target/ref}
+    /// @param uoaPerTargetFeed_ {UoA/target}
     /// @param maxTradeVolume_ {UoA} The max amount of value to trade in an indivudual trade
     /// @param oracleTimeout_ {s} The number of seconds until a oracle value becomes invalid
     /// @param defaultThreshold_ {%} A value like 0.05 that represents a deviation tolerance
     /// @param delayUntilDefault_ {s} The number of seconds deviation must occur before default
     constructor(
-        AggregatorV3Interface refUnitChainlinkFeed_,
-        AggregatorV3Interface targetUnitUSDChainlinkFeed_,
+        AggregatorV3Interface targetPerRefFeed_,
+        AggregatorV3Interface uoaPerTargetFeed_,
         IERC20Metadata erc20_,
         IERC20Metadata rewardERC20_,
         uint192 maxTradeVolume_,
@@ -59,24 +57,18 @@ contract NonFiatCollateral is Collateral {
     {
         require(defaultThreshold_ > 0, "defaultThreshold zero");
         require(delayUntilDefault_ > 0, "delayUntilDefault zero");
-        require(address(refUnitChainlinkFeed_) != address(0), "missing ref unit chainlink feed");
-        require(
-            address(targetUnitUSDChainlinkFeed_) != address(0),
-            "missing target unit chainlink feed"
-        );
+        require(address(uoaPerTargetFeed_) != address(0), "missing uoaPerTarget feed");
+        require(address(targetPerRefFeed_) != address(0), "missing targetPerRef chainlink feed");
         defaultThreshold = defaultThreshold_;
         delayUntilDefault = delayUntilDefault_;
-        targetUnitUSDChainlinkFeed = targetUnitUSDChainlinkFeed_;
-        refUnitChainlinkFeed = refUnitChainlinkFeed_;
+        uoaPerTargetFeed = uoaPerTargetFeed_;
+        targetPerRefFeed = targetPerRefFeed_;
     }
 
     /// @return {UoA/tok} Our best guess at the market price of 1 whole token in UoA
     function price() public view virtual override returns (uint192) {
         // {UoA/tok} = {UoA/target} * {target/ref} * {ref/tok} (1)
-        return
-            targetUnitUSDChainlinkFeed.price(oracleTimeout).mul(
-                refUnitChainlinkFeed.price(oracleTimeout)
-            );
+        return uoaPerTargetFeed.price(oracleTimeout).mul(targetPerRefFeed.price(oracleTimeout));
     }
 
     /// Refresh exchange rates and update default status.
@@ -88,9 +80,9 @@ contract NonFiatCollateral is Collateral {
         CollateralStatus oldStatus = status();
 
         // p {target/ref}
-        try refUnitChainlinkFeed.price_(oracleTimeout) returns (uint192 p) {
+        try targetPerRefFeed.price_(oracleTimeout) returns (uint192 p) {
             // We don't need the return value from this next feed, but it should still function
-            try targetUnitUSDChainlinkFeed.price_(oracleTimeout) returns (uint192) {
+            try uoaPerTargetFeed.price_(oracleTimeout) returns (uint192) {
                 priceable = true;
 
                 // {target/ref}
@@ -129,6 +121,6 @@ contract NonFiatCollateral is Collateral {
 
     /// @return {UoA/target} The price of a target unit in UoA
     function pricePerTarget() public view override returns (uint192) {
-        return targetUnitUSDChainlinkFeed.price(oracleTimeout);
+        return uoaPerTargetFeed.price(oracleTimeout);
     }
 }
