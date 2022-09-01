@@ -65,7 +65,7 @@ contract GnosisMock is IGnosis, IBiddable {
         bool,
         address,
         bytes memory
-    ) external returns (uint256 auctionId) {
+    ) external virtual returns (uint256 auctionId) {
         require(auctionedSellAmount > 0, "sell amount is zero");
         auctionId = auctions.length;
 
@@ -95,7 +95,7 @@ contract GnosisMock is IGnosis, IBiddable {
     }
 
     /// Can only be called by the origin of the auction and only after auction.endTime is past
-    function settleAuction(uint256 auctionId) external returns (bytes32 encodedOrder) {
+    function settleAuction(uint256 auctionId) external virtual returns (bytes32 encodedOrder) {
         Mauction storage auction = auctions[auctionId];
         require(auction.endTime <= block.timestamp, "too early to close auction");
         require(auction.status == MauctionStatus.OPEN, "auction already closed");
