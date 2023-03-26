@@ -7,15 +7,8 @@ import "@chainlink/contracts/src/v0.8/interfaces/AggregatorV3Interface.sol";
 import "contracts/interfaces/IAsset.sol";
 import "contracts/libraries/Fixed.sol";
 import "contracts/plugins/assets/AppreciatingFiatCollateral.sol";
+import "./vendor/IConvexStakingWrapper.sol";
 import "./PoolTokens.sol";
-
-interface IConvexStakingWrapper {
-    function crv() external returns (address);
-
-    function cvx() external returns (address);
-
-    function getReward(address _account) external;
-}
 
 /**
  * @title CvxStableCollateral
@@ -65,9 +58,6 @@ contract CvxStableCollateral is AppreciatingFiatCollateral, PoolTokens {
         // {UoA}
         (uint192 aumLow, uint192 aumHigh) = totalBalancesValue();
 
-        // {UoA/tok} = {UoA} / {tok}
-        pegPrice = ((aumLow + aumHigh) / 2).div(supply); // use avg of aumLow + aumHigh
-
         // discount aumLow by the amount of revenue being hidden
         // {UoA} = {UoA} * {1}
         aumLow = aumLow.mul(revenueShowing);
@@ -75,6 +65,9 @@ contract CvxStableCollateral is AppreciatingFiatCollateral, PoolTokens {
         // {UoA/tok} = {UoA} / {tok}
         low = aumLow.div(supply);
         high = aumHigh.div(supply);
+
+        // {UoA/tok} = {UoA/tok} + {UoA/tok}
+        pegPrice = (low + high) / 2; // avg of low + high
     }
 
     /// Should not revert
