@@ -4,7 +4,7 @@ import { getChainId } from '../../../../common/blockchain-utils'
 import { networkConfig } from '../../../../common/configuration'
 import { bn } from '../../../../common/numbers'
 import { expect } from 'chai'
-import { CollateralStatus } from '../../../../common/constants'
+import { CollateralStatus, ONE_ADDRESS } from '../../../../common/constants'
 import {
   getDeploymentFile,
   getAssetCollDeploymentFilename,
@@ -25,6 +25,7 @@ import {
   PRICE_TIMEOUT,
   THREE_POOL,
   THREE_POOL_TOKEN,
+  THREE_POOL_CVX_POOL_ID,
   USDC_ORACLE_ERROR,
   USDC_ORACLE_TIMEOUT,
   USDC_USD_FEED,
@@ -70,14 +71,14 @@ async function main() {
   })
 
   const w3Pool = await ConvexStakingWrapperFactory.deploy()
-  await w3Pool.initialize(9)
+  await w3Pool.initialize(THREE_POOL_CVX_POOL_ID)
 
   const collateral = <CvxStableCollateral>await CvxStableCollateralFactory.connect(deployer).deploy(
     {
       erc20: w3Pool.address,
       targetName: ethers.utils.formatBytes32String('USD'),
       priceTimeout: PRICE_TIMEOUT,
-      chainlinkFeed: DAI_USD_FEED, // unused but cannot be zero
+      chainlinkFeed: ONE_ADDRESS, // unused but cannot be zero
       oracleError: bn('1'), // unused but cannot be zero
       oracleTimeout: bn('1'), // unused but cannot be zero
       maxTradeVolume: MAX_TRADE_VOL,
@@ -103,7 +104,7 @@ async function main() {
     `Deployed Convex Stable Collateral to ${hre.network.name} (${chainId}): ${collateral.address}`
   )
 
-  assetCollDeployments.collateral.Convex3Pool = collateral.address
+  assetCollDeployments.collateral.cvx3Pool = collateral.address
   deployedCollateral.push(collateral.address.toString())
 
   fs.writeFileSync(assetCollDeploymentFilename, JSON.stringify(assetCollDeployments, null, 2))
