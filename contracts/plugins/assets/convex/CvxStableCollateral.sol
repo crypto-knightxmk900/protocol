@@ -7,15 +7,8 @@ import "@chainlink/contracts/src/v0.8/interfaces/AggregatorV3Interface.sol";
 import "contracts/interfaces/IAsset.sol";
 import "contracts/libraries/Fixed.sol";
 import "contracts/plugins/assets/AppreciatingFiatCollateral.sol";
+import "./vendor/IConvexStakingWrapper.sol";
 import "./PoolTokens.sol";
-
-interface IConvexStakingWrapper {
-    function crv() external returns (address);
-
-    function cvx() external returns (address);
-
-    function getReward(address _account) external;
-}
 
 /**
  * @title CvxStableCollateral
@@ -44,7 +37,7 @@ contract CvxStableCollateral is AppreciatingFiatCollateral, PoolTokens {
     /// @dev Override this when pricing is more complicated than just a single oracle
     /// @return low {UoA/tok} The low price estimate
     /// @return high {UoA/tok} The high price estimate
-    /// @return pegPrice {target/ref} The actual price observed in the peg
+    /// @return {target/ref} Unused. Always 0
     function tryPrice()
         external
         view
@@ -53,28 +46,26 @@ contract CvxStableCollateral is AppreciatingFiatCollateral, PoolTokens {
         returns (
             uint192 low,
             uint192 high,
-            uint192 pegPrice
+            uint192
         )
     {
         // Should include revenue hiding discount in the low discount but not high
 
-        // {tok}
-        uint192 supply = shiftl_toFix(lpToken.totalSupply(), -int8(lpToken.decimals()));
-        // We can always assume that the total supply is non-zero
-
         // {UoA}
         (uint192 aumLow, uint192 aumHigh) = totalBalancesValue();
-
-        // {UoA/tok} = {UoA} / {tok}
-        pegPrice = ((aumLow + aumHigh) / 2).div(supply); // use avg of aumLow + aumHigh
 
         // discount aumLow by the amount of revenue being hidden
         // {UoA} = {UoA} * {1}
         aumLow = aumLow.mul(revenueShowing);
 
+        // {tok}
+        uint192 supply = shiftl_toFix(lpToken.totalSupply(), -int8(lpToken.decimals()));
+        // We can always assume that the total supply is non-zero
+
         // {UoA/tok} = {UoA} / {tok}
         low = aumLow.div(supply);
         high = aumHigh.div(supply);
+        return (low, high, 0);
     }
 
     /// Should not revert
@@ -107,7 +98,7 @@ contract CvxStableCollateral is AppreciatingFiatCollateral, PoolTokens {
         }
 
         // Check for soft default + save prices
-        try this.tryPrice() returns (uint192 low, uint192 high, uint192 pegPrice) {
+        try this.tryPrice() returns (uint192 low, uint192 high, uint192) {
             // {UoA/tok}, {UoA/tok}, {UoA/tok}
             // (0, 0) is a valid price; (0, FIX_MAX) is unpriced
 
@@ -123,7 +114,7 @@ contract CvxStableCollateral is AppreciatingFiatCollateral, PoolTokens {
 
             // If the price is below the default-threshold price, default eventually
             // uint192(+/-) is the same as Fix.plus/minus
-            if (pegPrice < pegBottom || pegPrice > pegTop || low == 0 || _anyDepegged()) {
+            if (low == 0 || _anyDepegged()) {
                 markStatus(CollateralStatus.IFFY);
             } else {
                 markStatus(CollateralStatus.SOUND);
@@ -156,7 +147,7 @@ contract CvxStableCollateral is AppreciatingFiatCollateral, PoolTokens {
     // === Internal ===
 
     /// @return {ref/tok} Actual quantity of whole reference units per whole collateral tokens
-    function _underlyingRefPerTok() internal view override returns (uint192) {
+    function _underlyingRefPerTok() internal view virtual override returns (uint192) {
         return _safeWrap(curvePool.get_virtual_price());
     }
 
