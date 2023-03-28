@@ -45,18 +45,18 @@ async function main() {
   const assetCollDeploymentFilename = getAssetCollDeploymentFilename(chainId)
   deployments = <IAssetCollDeployments>getDeploymentFile(assetCollDeploymentFilename)
 
-  const w3Pool = await ethers.getContractAt(
+  const w3PoolCollateral = await ethers.getContractAt(
     'CvxStableCollateral',
     deployments.collateral.cvx3Pool as string
   )
 
-  /********  Verify eUSD/fraxBP plugin  **************************/
+  /********  Verify 3Pool plugin  **************************/
   await verifyContract(
     chainId,
     deployments.collateral.cvx3Pool,
     [
       {
-        erc20: w3Pool.address,
+        erc20: await w3PoolCollateral.erc20(),
         targetName: ethers.utils.formatBytes32String('USD'),
         priceTimeout: PRICE_TIMEOUT,
         chainlinkFeed: ONE_ADDRESS, // unused but cannot be zero

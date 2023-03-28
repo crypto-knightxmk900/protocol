@@ -9,6 +9,7 @@ import {
   getDeploymentFile,
   getAssetCollDeploymentFilename,
   IAssetCollDeployments,
+  IDeployments,
   getDeploymentFilename,
   fileExists,
 } from '../../common'
@@ -53,6 +54,8 @@ async function main() {
   if (!fileExists(phase1File)) {
     throw new Error(`${phase1File} doesn't exist yet. Run phase 1`)
   }
+  const deployments = <IDeployments>getDeploymentFile(phase1File)
+
   // Check previous step completed
   const assetCollDeploymentFilename = getAssetCollDeploymentFilename(chainId)
   const assetCollDeployments = <IAssetCollDeployments>getDeploymentFile(assetCollDeploymentFilename)
@@ -61,9 +64,7 @@ async function main() {
 
   /********  Deploy Convex Stable Metapool for eUSD/fraxBP  **************************/
 
-  const CvxMiningFactory = await ethers.getContractFactory('CvxMining')
-  const CvxMining = await CvxMiningFactory.deploy()
-
+  const CvxMining = await ethers.getContractAt('CvxMining', deployments.cvxMiningLib)
   const CvxStableCollateralFactory = await hre.ethers.getContractFactory(
     'CvxStableRTokenMetapoolCollateral'
   )
